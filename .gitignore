@@ -15,6 +15,7 @@ build/
 
 # Data outputs (large runtime files)
 data/responses.jsonl
+data/human_responses.jsonl
 data/embeddings.jsonl
 data/umap_viz.png
 data/analysis_summary.json

@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personality Research Study</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --border: #e2e0db;
+      --text: #1a1a1a;
+      --muted: #6b6b6b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+      --radius: 8px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    /* Progress */
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+    .progress-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      text-align: right;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+    }
+
+    .step-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .statement {
+      font-size: 1.2rem;
+      font-weight: 500;
+      line-height: 1.5;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .instruction {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      line-height: 1.5;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+      resize: vertical;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    textarea.error { border-color: var(--danger); }
+
+    .error-msg {
+      font-size: 0.8rem;
+      color: var(--danger);
+      margin-top: 0.4rem;
+      display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    /* Previous response quote */
+    .response-quote {
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.5;
+    }
+    .response-quote strong {
+      display: block;
+      font-style: normal;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    /* Likert scale */
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .scale {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .scale-option {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .scale-option input[type="radio"] { display: none; }
+
+    .scale-option label {
+      width: 100%;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      user-select: none;
+    }
+
+    .scale-option input[type="radio"]:checked + label {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .scale-option label:hover {
+      border-color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .scale-option input[type="radio"]:checked + label:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    button {
+      padding: 0.6rem 1.5rem;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--bg); }
+
+    /* Screens */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Intro */
+    .intro-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .intro-body {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+    .intro-body p + p { margin-top: 0.75rem; }
+
+    /* Done */
+    .done-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .done-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    .done-body {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Demographics */
+    .demo-intro {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .demo-field {
+      margin-bottom: 1.25rem;
+    }
+    .demo-field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      color: var(--text);
+    }
+    .demo-field .optional {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-left: 0.3rem;
+    }
+    .demo-field select,
+    .demo-field input[type="text"] {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.15s;
+      appearance: none;
+    }
+    .demo-field select:focus,
+    .demo-field input[type="text"]:focus { border-color: var(--accent); }
+
+    /* Fade transition */
+    .fade { animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Intro screen -->
+  <div id="screen-intro" class="screen active">
+    <div class="card fade">
+      <div class="intro-title">Personality Research Study</div>
+      <div class="intro-body">
+        <p>This study investigates how people use language when describing themselves. You will be shown 50 statements and asked to respond to each in two steps.</p>
+        <p><strong>Step 1</strong> — Write one sentence describing your reaction to the statement. There are no right or wrong answers.</p>
+        <p><strong>Step 2</strong> — Rate how accurately the statement describes you on a scale from 1 (Very Inaccurate) to 5 (Very Accurate).</p>
+        <p>At the end, you will be invited to share optional demographic information (age, gender, native language, country, education). Every field is optional and includes a "Prefer not to say" option.</p>
+        <p>The study takes approximately 15–20 minutes. Your responses are recorded anonymously.</p>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" onclick="startStudy()">Begin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Question screen -->
+  <div id="screen-question" class="screen">
+    <div class="progress-label" id="progress-label"></div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <!-- Step A: collect response -->
+    <div id="step-response" class="card fade">
+      <div class="step-label">Step 1 of 2 — Your reaction</div>
+      <div class="statement" id="statement-a"></div>
+      <p class="instruction">In one sentence, describe your reaction to this statement as it applies to you.</p>
+      <textarea id="response-input" placeholder="Write one sentence here…" maxlength="500" oninput="clearError()"></textarea>
+      <div class="error-msg" id="response-error">Please write at least a few words before continuing.</div>
+      <div class="actions">
+        <button class="btn-primary" onclick="submitResponse()">Continue</button>
+      </div>
+    </div>
+
+    <!-- Step B: collect score -->
+    <div id="step-score" class="card fade" style="display:none;">
+      <div class="step-label">Step 2 of 2 — Your rating</div>
+      <div class="statement" id="statement-b"></div>
+      <div class="response-quote">
+        <strong>Your response</strong>
+        <span id="quoted-response"></span>
+      </div>
+      <p class="instruction">How accurately does this statement describe you?</p>
+      <div class="scale-labels">
+        <span>Very Inaccurate</span>
+        <span>Very Accurate</span>
+      </div>
+      <div class="scale" id="scale"></div>
+      <div class="error-msg" id="score-error">Please select a rating before continuing.</div>
+      <div class="actions">
+        <button class="btn-ghost" onclick="backToResponse()">Edit response</button>
+        <button class="btn-primary" id="next-btn" onclick="submitScore()">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Demographics screen -->
+  <div id="screen-demographics" class="screen">
+    <div class="card fade">
+      <div class="step-label">Almost done</div>
+      <div class="intro-title" style="font-size:1.2rem;margin-bottom:0.75rem;">About you</div>
+      <div class="demo-intro">
+        These questions are entirely optional. Every field includes a "Prefer not to say" option.
+        This information helps us identify whether linguistic patterns are related to personality
+        or to demographic factors like age or cultural background.
+      </div>
+
+      <div class="demo-field">
+        <label for="demo-age">Age range <span class="optional">(optional)</span></label>
+        <select id="demo-age">
+          <option value="">Prefer not to say</option>
+          <option value="under_18">Under 18</option>
+          <option value="18_24">18–24</option>
+          <option value="25_34">25–34</option>
+          <option value="35_44">35–44</option>
+          <option value="45_54">45–54</option>
+          <option value="55_64">55–64</option>
+          <option value="65_plus">65 or older</option>
+        </select>
+      </div>
+
+      <div class="demo-field">
+        <label for="demo-gender">Gender <span class="optional">(optional)</span></label>
+        <select id="demo-gender" onchange="toggleGenderText()">
+          <option value="">Prefer not to say</option>
+          <option value="man">Man</option>
+          <option value="woman">Woman</option>
+          <option value="nonbinary">Non-binary</option>
+          <option value="self_describe">Prefer to self-describe</option>
+        </select>
+        <input type="text" id="demo-gender-text" placeholder="Self-describe…"
+               style="margin-top:0.5rem;display:none;">
+      </div>
+
+      <div class="demo-field">
+        <label for="demo-language">Native language <span class="optional">(optional)</span></label>
+        <input type="text" id="demo-language" placeholder="e.g. English, Mandarin, Spanish…">
+      </div>
+
+      <div class="demo-field">
+        <label for="demo-country">Country of residence <span class="optional">(optional)</span></label>
+        <input type="text" id="demo-country" placeholder="e.g. United States, Germany…">
+      </div>
+
+      <div class="demo-field">
+        <label for="demo-education">Highest level of education <span class="optional">(optional)</span></label>
+        <select id="demo-education">
+          <option value="">Prefer not to say</option>
+          <option value="high_school">High school or equivalent</option>
+          <option value="some_college">Some college</option>
+          <option value="bachelors">Bachelor's degree</option>
+          <option value="graduate">Graduate degree (Master's or higher)</option>
+        </select>
+      </div>
+
+      <div class="actions">
+        <button class="btn-ghost" onclick="skipDemographics()">Skip</button>
+        <button class="btn-primary" onclick="submitDemographics()">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done screen -->
+  <div id="screen-done" class="screen">
+    <div class="card fade">
+      <div class="done-icon">&#10003;</div>
+      <div class="done-title">Thank you for participating.</div>
+      <div class="done-body">Your responses have been recorded. You may now close this window.</div>
+      <div class="actions">
+        <button class="btn-ghost" onclick="downloadResponses()">Download my responses</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let questions = [];
+  let respondentId = '';
+  let currentIndex = 0;
+  let currentResponse = '';
+  let sessionResponses = [];
+
+  // Generate or restore respondent ID
+  function getRespondentId() {
+    let id = sessionStorage.getItem('respondent_id');
+    if (!id) {
+      id = 'h_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      sessionStorage.setItem('respondent_id', id);
+    }
+    return id;
+  }
+
+  // Find where to resume
+  function getStartIndex(completed) {
+    if (!completed || completed.length === 0) return 0;
+    for (let i = 0; i < questions.length; i++) {
+      if (!completed.includes(questions[i].id)) return i;
+    }
+    return questions.length;
+  }
+
+  async function startStudy() {
+    respondentId = getRespondentId();
+
+    // Load questions
+    try {
+      const res = await fetch('/api/questions');
+      questions = await res.json();
+    } catch (e) {
+      alert('Could not load questions. Is the server running?');
+      return;
+    }
+
+    // Check progress (resume support)
+    try {
+      const res = await fetch('/api/progress/' + respondentId);
+      const data = await res.json();
+      currentIndex = getStartIndex(data.completed || []);
+    } catch (e) {
+      currentIndex = 0;
+    }
+
+    if (currentIndex >= questions.length) {
+      showScreen('screen-done');
+      return;
+    }
+
+    showScreen('screen-question');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = questions[currentIndex];
+    const pct = Math.round((currentIndex / questions.length) * 100);
+
+    document.getElementById('progress-label').textContent =
+      `Question ${currentIndex + 1} of ${questions.length}`;
+    document.getElementById('progress-fill').style.width = pct + '%';
+
+    document.getElementById('statement-a').textContent = q.text;
+    document.getElementById('statement-b').textContent = q.text;
+    document.getElementById('response-input').value = '';
+    document.getElementById('response-input').classList.remove('error');
+    document.getElementById('response-error').classList.remove('visible');
+
+    // Build scale
+    const scale = document.getElementById('scale');
+    scale.innerHTML = '';
+    for (let v = 1; v <= 5; v++) {
+      const opt = document.createElement('div');
+      opt.className = 'scale-option';
+      opt.innerHTML = `
+        <input type="radio" name="score" id="score-${v}" value="${v}">
+        <label for="score-${v}">${v}</label>
+      `;
+      scale.appendChild(opt);
+    }
+    document.getElementById('score-error').classList.remove('visible');
+
+    // Update last button label
+    const isLast = currentIndex === questions.length - 1;
+    document.getElementById('next-btn').textContent = isLast ? 'Finish' : 'Next';
+
+    showStep('step-response');
+  }
+
+  function showStep(id) {
+    document.getElementById('step-response').style.display = 'none';
+    document.getElementById('step-score').style.display = 'none';
+    const el = document.getElementById(id);
+    el.style.display = 'block';
+    el.classList.remove('fade');
+    void el.offsetWidth; // reflow
+    el.classList.add('fade');
+  }
+
+  function clearError() {
+    document.getElementById('response-input').classList.remove('error');
+    document.getElementById('response-error').classList.remove('visible');
+  }
+
+  function submitResponse() {
+    const text = document.getElementById('response-input').value.trim();
+    if (text.split(/\s+/).filter(Boolean).length < 3) {
+      document.getElementById('response-input').classList.add('error');
+      document.getElementById('response-error').classList.add('visible');
+      return;
+    }
+    currentResponse = text;
+    document.getElementById('quoted-response').textContent = text;
+    showStep('step-score');
+  }
+
+  function backToResponse() {
+    document.getElementById('response-input').value = currentResponse;
+    showStep('step-response');
+  }
+
+  async function submitScore() {
+    const selected = document.querySelector('input[name="score"]:checked');
+    if (!selected) {
+      document.getElementById('score-error').classList.add('visible');
+      return;
+    }
+
+    const q = questions[currentIndex];
+    const record = {
+      respondent_id: respondentId,
+      question_id: q.id,
+      factor: q.factor,
+      keying: q.keying,
+      question_text: q.text,
+      response: currentResponse,
+      score: parseInt(selected.value),
+      timestamp: new Date().toISOString()
+    };
+
+    sessionResponses.push(record);
+
+    // POST to server (non-blocking — continue even if it fails)
+    fetch('/api/response', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record)
+    }).catch(() => {});
+
+    currentIndex++;
+
+    if (currentIndex >= questions.length) {
+      showScreen('screen-demographics');
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function toggleGenderText() {
+    const sel = document.getElementById('demo-gender');
+    const txt = document.getElementById('demo-gender-text');
+    txt.style.display = sel.value === 'self_describe' ? 'block' : 'none';
+  }
+
+  function collectDemographics() {
+    const gender = document.getElementById('demo-gender').value;
+    const genderText = document.getElementById('demo-gender-text').value.trim();
+    return {
+      type: 'demographics',
+      respondent_id: respondentId,
+      timestamp: new Date().toISOString(),
+      age_range: document.getElementById('demo-age').value || null,
+      gender: gender === 'self_describe' ? (genderText || 'self_describe') : (gender || null),
+      native_language: document.getElementById('demo-language').value.trim() || null,
+      country: document.getElementById('demo-country').value.trim() || null,
+      education: document.getElementById('demo-education').value || null,
+    };
+  }
+
+  async function submitDemographics() {
+    const record = collectDemographics();
+    sessionResponses.push(record);
+    fetch('/api/response', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record)
+    }).catch(() => {});
+    showScreen('screen-done');
+  }
+
+  function skipDemographics() {
+    showScreen('screen-done');
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById(id);
+    el.classList.add('active');
+    el.querySelector('.card').classList.remove('fade');
+    void el.querySelector('.card').offsetWidth;
+    el.querySelector('.card').classList.add('fade');
+    window.scrollTo(0, 0);
+  }
+
+  function downloadResponses() {
+    const lines = sessionResponses.map(r => JSON.stringify(r)).join('\n');
+    const blob = new Blob([lines], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `responses_${respondentId}.jsonl`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>

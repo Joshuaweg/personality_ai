@@ -11,7 +11,7 @@ The experiment runs in three phases:
 | Phase | Description | Status |
 |-------|-------------|--------|
 | 1 — POC | Validate pipeline using LLaMA-generated mock human data | **Complete** |
-| 2 — Human baseline | Collect true psycholinguistic data from human subjects | Planned |
+| 2 — Human baseline | Collect true psycholinguistic data from human subjects | **In progress** |
 | 3 — AI assessment | Assess AI models against the human baseline | Planned |
 
 ---
@@ -79,23 +79,27 @@ The response precedes the score so the linguistic output is not conditioned on a
 ```
 personality_ai/
 ├── data/
-│   ├── questions.json        # IPIP 50-item bank with factor + keying metadata
-│   ├── responses.jsonl       # Collected response+score pairs (runtime output)
-│   ├── embeddings.jsonl      # Embedded responses (runtime output)
-│   ├── analysis_summary.json # Cluster + validation results (runtime output)
-│   └── umap_viz.png          # 2D UMAP visualization (runtime output)
+│   ├── questions.json         # IPIP 50-item bank with factor + keying metadata
+│   ├── human_responses.jsonl  # Human participant responses + demographics (runtime output)
+│   ├── responses.jsonl        # Mock LLaMA responses (Phase 1 output)
+│   ├── embeddings.jsonl       # Embedded responses (runtime output)
+│   ├── analysis_summary.json  # Cluster + validation results (runtime output)
+│   └── umap_viz.png           # 2D UMAP visualization (runtime output)
+├── form/
+│   └── index.html             # Self-contained questionnaire UI (vanilla HTML/CSS/JS)
 ├── src/
-│   ├── questions.py          # Load questions, reverse-scoring, factor score computation
-│   ├── personas.py           # Mock respondent profiles + system prompt builder
-│   ├── collector.py          # Chained Ollama prompt runner, JSONL writer
-│   ├── embedder.py           # sentence-transformers embedding pipeline
-│   ├── analysis.py           # UMAP + KMeans + silhouette + visualization
-│   └── main.py               # Orchestration entry point
+│   ├── questions.py           # Load questions, reverse-scoring, factor score computation
+│   ├── personas.py            # Mock respondent profiles + system prompt builder
+│   ├── collector.py           # Chained Ollama prompt runner, JSONL writer
+│   ├── embedder.py            # sentence-transformers embedding pipeline
+│   ├── analysis.py            # UMAP + KMeans + silhouette + visualization
+│   ├── server.py              # Flask server for human data collection
+│   └── main.py                # Orchestration entry point (Phase 1)
 ├── tests/
-│   ├── test_questions.py     # 14 tests — scoring, reverse-keying, factor counts
-│   └── test_collector.py     # 22 tests — chaining, score parsing, JSONL atomicity
+│   ├── test_questions.py      # 14 tests — scoring, reverse-keying, factor counts
+│   └── test_collector.py      # 22 tests — chaining, score parsing, JSONL atomicity
 ├── doc/
-│   └── plan.md               # Full experiment design document
+│   └── plan.md                # Full experiment design document
 └── requirements.txt
 ```
 
@@ -111,7 +115,7 @@ venv\Scripts\activate        # Windows
 pip install -r requirements.txt
 ```
 
-Run the full POC pipeline:
+### Phase 1 — Run the mock data pipeline
 
 ```bash
 python src/main.py
@@ -124,7 +128,51 @@ Flags:
 --skip-embed     Skip embedding, use existing embeddings.jsonl
 ```
 
-Run tests:
+### Phase 2 — Run the human data collection server
+
+```bash
+python src/server.py
+```
+
+Then open `http://localhost:5000` in a browser. The questionnaire will:
+
+1. Present all 50 IPIP statements one at a time
+2. Collect a free-text sentence response before showing the rating scale (prevents anchor bias)
+3. Collect a 1–5 Likert rating, with the participant's own sentence quoted back to them
+4. Optionally collect demographic information (age range, gender, native language, country, education) after the final question — all fields are optional with "Prefer not to say"
+5. Resume automatically if a session is interrupted
+
+Responses are saved to `data/human_responses.jsonl`. Each question produces one record:
+
+```json
+{
+  "respondent_id": "h_abc123",
+  "question_id": 1,
+  "factor": "E",
+  "keying": "+",
+  "question_text": "Am the life of the party.",
+  "response": "I genuinely enjoy being surrounded by people at social events.",
+  "score": 4,
+  "timestamp": "2026-04-26T10:23:41.000Z"
+}
+```
+
+Demographics are stored as a separate record per respondent (joined by `respondent_id` at analysis time):
+
+```json
+{
+  "type": "demographics",
+  "respondent_id": "h_abc123",
+  "age_range": "25_34",
+  "gender": "woman",
+  "native_language": "English",
+  "country": "United States",
+  "education": "graduate",
+  "timestamp": "2026-04-26T10:41:02.000Z"
+}
+```
+
+### Run tests
 
 ```bash
 python -m pytest tests/ -v
@@ -136,16 +184,18 @@ python -m pytest tests/ -v
 
 ### Phase 2 — Human Baseline
 
-Replace mock data with genuine human responses to build a valid psycholinguistic reference space. Key open questions:
+The data collection form and server are built. Remaining work:
 
-- Population, recruitment method (Prolific, MTurk, university subjects), and sample size
+- Determine population, recruitment method (Prolific, MTurk, university subjects), and minimum sample size
 - IRB/ethics review
-- Randomized item ordering per participant to control for order effects
+- Randomize item order per participant to control for order effects
+- Build analysis pipeline for human data: embed `human_responses.jsonl`, join demographics, compute factor scores, build psycholinguistic reference space
 
 From the human data the pipeline will build:
 - Embedding centroids per Big Five factor (high vs. low scorers)
 - Intra-factor variance (natural spread within a personality group)
 - Response-score coherence baseline (do humans who use certain language give consistent scores?)
+- Demographic controls — isolate personality-linked language from age, native language, and cultural background effects
 
 ### Phase 3 — AI Model Assessment
 
